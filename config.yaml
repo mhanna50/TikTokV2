@@ -27,6 +27,7 @@ scoring:
 exclude_words:
   lookalike: [dupe, dupes, replica, knockoff, lookalike, look alike, inspired by, designer style]
   medical_claim: [orthopedic, orthotic, plantar fasciitis, bunion, diabetic, pain relief, therapeutic, posture]
+  mystery_box: [mystery, m ystery, myst ery, surprise box, surprise bag, blind box, blind bag, lucky box, lucky bag]   # sellers split the word to hide it
   performance_claim: [waterproof, cooling, anti slip, slip resistant, hypoallergenic]
 
 # Pause a brand when it has at least this many products with known growth and all are falling.

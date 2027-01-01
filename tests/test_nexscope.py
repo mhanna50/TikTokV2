@@ -173,3 +173,9 @@ def test_searches_leave_enough_for_every_picks_details(service):
     assert room - service.client.reserve + 29 + (2 * CONFIG["shortlist_size"] - 1) * 10 <= room
     service.client.reserve = 0
     assert service.client.call("x", {})
+
+
+@pytest.mark.parametrize("title", ["LOVEVOOK M-ystery Box Tote Bag", "Handbag Mystery Bag", "Blind Box Purse"])
+def test_mystery_boxes_are_left_out(title):
+    p = products.clean(gather.to_row(item(title=title), "LOVEVOOK"), CONFIG["categories"])
+    assert "mystery box" in scoring.exclusion(p, CONFIG)
