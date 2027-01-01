@@ -36,4 +36,16 @@ pause_brand_min_falling_products: 2
 openai_image_model: gpt-image-2.6-sunburst
 heygen_video_model: heygen-video-1
 
-overlay: {count: 2, opacity: 0.92, width_pct: 24}
+# Editing
+overlay: {count: 2, opacity: 0.92, width_pct: 24, drift_px: 5}
+# Share of the frame kept free of photos and text, where TikTok's buttons and captions sit.
+# If you raise these, layouts that no longer fit are skipped.
+safe_margins: {top: 0.10, bottom: 0.20, right: 0.15, left: 0.04}
+
+# On-screen text may not contain these (whole words), or any word in exclude_words above.
+# Prices and "% off" are always refused.
+banned_text:
+  - [sale, deal, discount, free, cheap, clearance, limited time]
+  - [best, amazing, viral, must have, perfect, obsessed, luxury, number one]
+  - [guarantee, guaranteed, proven, risk free]
+  - [better than, compared to, versus, vs]

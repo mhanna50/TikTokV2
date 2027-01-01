@@ -25,8 +25,12 @@ If a step is blocked, log it and tell the user. Do not work around it.
 
 Run `approve` only with answers the user gave. Never fill in an answer for them.
 
+## Editing
+`pipeline/layouts.py` holds the layouts. Each has a `product` box that photos and text never touch, so a starter
+image must place the product, hands or foot inside the chosen layout's `product` box.
+
 ## Status
-Build steps 1 and 2 are done. Steps 3 (editing), 4 (starter images), 5 (video) and 6 (scheduling, results) each
+Build steps 1 to 3 are done. Steps 4 (starter images), 5 (video) and 6 (scheduling, results) each
 stop for the user's review. HeyGen is used through its API (`POST /v3/models/videos`), as the user approved.
 
 Tests: `python -m pytest`

@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-PHOTOS = {".jpg", ".jpeg", ".png", ".webp", ".heic"}
+PHOTOS = {".jpg", ".jpeg", ".png", ".webp"}
 
 
 def blockers(answers: dict, folder: Path) -> list:
@@ -23,5 +23,5 @@ def blockers(answers: dict, folder: Path) -> list:
         out.append(f"Listing text is missing: {listing}")
     photos = [f for f in folder.glob("*") if f.suffix.lower() in PHOTOS] if folder.is_dir() else []
     if not 4 <= len(photos) <= 6:
-        out.append(f"Need 4 to 6 product photos in {folder}; found {len(photos)}.")
+        out.append(f"Need 4 to 6 product photos (JPG, PNG or WEBP) in {folder}; found {len(photos)}.")
     return out

@@ -1,4 +1,4 @@
-"""The SQLite database. Tables for runs, scenes, QA and costs arrive with the steps that use them."""
+"""The SQLite database. Tables for scenes, QA and costs arrive with the steps that use them."""
 from __future__ import annotations
 
 import json
@@ -17,6 +17,15 @@ CREATE TABLE IF NOT EXISTS products (
     footage_mode TEXT,             -- generated or real
     approval TEXT,                 -- the Checkpoint A answers, JSON
     updated_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS runs (
+    id TEXT PRIMARY KEY,
+    product_id TEXT,               -- empty for a dry run
+    dry_run INTEGER NOT NULL,
+    layout TEXT NOT NULL,
+    text TEXT NOT NULL,
+    status TEXT NOT NULL,          -- started, finished
+    created_at TEXT NOT NULL
 );
 CREATE TABLE IF NOT EXISTS research_runs (
     id INTEGER PRIMARY KEY,

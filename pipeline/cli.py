@@ -4,10 +4,10 @@ import argparse
 import json
 from pathlib import Path
 
-from . import approval, db, preflight, research
+from . import approval, db, layouts, make, placeholder, preflight, research
 from .files import ROOT, load_yaml
 
-LATER = {"make": 3, "reject": 5, "results": 6}
+LATER = {"reject": 5, "results": 6}
 
 
 def cmd_research(args) -> int:
@@ -56,6 +56,15 @@ def cmd_status(args) -> int:
     return 0
 
 
+def cmd_make(args) -> int:
+    if not args.dry_run:
+        print("Real videos are not built yet; they arrive in build steps 4 and 5. Try: make --dry-run")
+        return 1
+    folder, layout = make.dry_run(args.category, args.layout)
+    print(f"Layout {layout}. Saved in {folder}")
+    return 0
+
+
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(prog="python -m pipeline")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -69,6 +78,11 @@ def main(argv=None) -> int:
     p.add_argument("--photos-allowed", choices=["yes", "no"], required=True)
     p.add_argument("--real-footage", action="store_true", help="you film both clips yourself")
     sub.add_parser("status", help="list products and caps")
+    p = sub.add_parser("make", help="make a video (only --dry-run so far)")
+    p.add_argument("product_id", nargs="?")
+    p.add_argument("--dry-run", action="store_true", help="free sample from drawn placeholders")
+    p.add_argument("--category", choices=list(placeholder.SAMPLES), default="womens_shoes", help="dry run only")
+    p.add_argument("--layout", choices=list(layouts.LAYOUTS))
     for name, step in LATER.items():
         sub.add_parser(name, help=f"not built yet (step {step})")
     args, extra = parser.parse_known_args(argv)
@@ -79,4 +93,5 @@ def main(argv=None) -> int:
         parser.error(f"unrecognized arguments: {' '.join(extra)}")
     if args.command == "preflight":
         return 0 if preflight.run() else 1
-    return {"research": cmd_research, "approve": cmd_approve, "status": cmd_status}[args.command](args)
+    return {"research": cmd_research, "approve": cmd_approve, "status": cmd_status,
+            "make": cmd_make}[args.command](args)

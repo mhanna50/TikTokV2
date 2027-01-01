@@ -2,7 +2,7 @@
 
 This helps you pick a product, then (once finished) makes one 8-second video for you to review. It never opens TikTok and never posts. You do that yourself.
 
-**Ready now:** product research and approval. **Still to come:** making the video.
+**Ready now:** product research, approval and free editing previews. **Still to come:** making a real video.
 
 ## Set up once (Mac)
 
@@ -45,13 +45,21 @@ You get a shortlist of up to 6, also saved in the `research` folder.
 
 ## Approve a product
 
-Each shortlisted product gets a folder, `inbox/<product id>`, with a `checklist.txt`. Do the checks in the TikTok app, then save the listing text as `listing.txt` and 4 to 6 real photos in that folder. Then run this with your own answers:
+Each shortlisted product gets a folder, `inbox/<product id>`, with a `checklist.txt`. Do the checks in the TikTok app, then save the listing text as `listing.txt` and 4 to 6 real photos (JPG, PNG or WEBP) in that folder. Then run this with your own answers:
 
 ```bash
 python -m pipeline approve PRODUCT_ID --badge yes --ai-allowed yes --photos-allowed yes
 ```
 
 If the brand doesn't allow AI content, add `--real-footage` and film both clips yourself.
+
+## Preview the editing style
+
+```bash
+python -m pipeline make --dry-run
+```
+
+This is free. It makes an 8-second sample from drawn placeholders, using the next layout each time. Look in the `output` folder. Add `--category handbags` or `--layout left_column` to choose.
 
 ## See where things stand
 
