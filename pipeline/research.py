@@ -8,7 +8,7 @@ from pathlib import Path
 
 from . import brands, db, scoring
 from .files import ROOT, load_yaml, save_yaml
-from .products import COLUMNS, UNKNOWN, read_rows
+from .products import COLUMNS, UNKNOWN, clean_rows
 
 CHECKLIST = """Checklist for: {name}
 Product id: {id}
@@ -60,12 +60,13 @@ def report(picks, left_out, problems, notes, config, today) -> str:
     return "\n".join(lines)
 
 
-def run(path: Path, today: date | None = None) -> str:
+def run(rows: list, source: str, today: date | None = None, notes=(), finish=None) -> str:
+    """Score rows and write the shortlist. finish(picks) may add details such as the shop name."""
     today = today or date.today()
     config, brand_data = load_yaml("config.yaml"), load_yaml("brands.yaml")
-    products, problems = read_rows(path, config["categories"])
+    products, problems = clean_rows(rows, config["categories"])
     if not products:
-        raise SystemExit("No usable products in that file.\n" + "\n".join(problems))
+        raise SystemExit("No usable products.\n" + "\n".join(problems))
 
     left_out, eligible = [], []
     for p in products:
@@ -91,7 +92,9 @@ def run(path: Path, today: date | None = None) -> str:
             candidates.append(p)
     picks = scoring.shortlist(candidates, config)
 
-    notes = [f"New brand added as unverified: {b}" for b in added] + [f"Brand paused: {b}" for b in paused]
+    extra = finish(picks) if finish and picks else []
+
+    notes = [*notes, *extra] + [f"New brand added as unverified: {b}" for b in added] + [f"Brand paused: {b}" for b in paused]
     for size, share in config["brand_mix"].items():
         want, got = round(config["shortlist_size"] * share), sum(p["brand_size"] == size for p in picks)
         if got < want:
@@ -105,7 +108,7 @@ def run(path: Path, today: date | None = None) -> str:
         for p in candidates:
             db.save_product(conn, p, p["score"], p["breakdown"])
         conn.execute("INSERT INTO research_runs (created_at, source, shortlist) VALUES (?,?,?)",
-                     (db.now(), path.name, json.dumps([p["id"] for p in picks])))
+                     (db.now(), source, json.dumps([p["id"] for p in picks])))
     for p in picks:
         folder = ROOT / "inbox" / p["id"]
         folder.mkdir(parents=True, exist_ok=True)

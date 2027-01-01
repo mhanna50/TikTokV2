@@ -17,15 +17,18 @@ Turns one approved product into one 8-second vertical video plus posting notes. 
 If a step is blocked, log it and tell the user. Do not work around it.
 
 ## Research
-1. Use FastMoss (MCP) for newer, rising US products from brands in `brands.yaml`, plus up to 5 new brands.
-2. Save rows as a JSON list in `inbox/fastmoss-<date>.json`, using the column names in `pipeline/products.py`.
-   Leave missing values blank. Never estimate. `visual` (0-10) is a judgment from real photos; blank if none were seen.
-3. Run `python -m pipeline research inbox/fastmoss-<date>.json` and show the whole report.
-4. If FastMoss is down, research public trackers, news and brand sites with web search. Block tiktok.com in every
-   search. Put where each number came from in `sources`. Use product-level US TikTok Shop numbers only: a retail
-   price, shop rating or lifetime total is not a substitute, so leave the value blank. The user can also paste products.
-5. Collect photos with `python -m pipeline photos <id> <page>`, using only the brand's own product page. Show the
-   user what was found. Photos may be used only after the user confirms permission at approval.
+1. `python -m pipeline research` is the weekly run. It uses Nexscope (`pipeline/nexscope.py`, `gather.py`), which
+   replaced FastMoss at the user's request, and covers every brand in `brands.yaml` plus up to 5 new ones.
+2. Spending is limited to `research.weekly_limit_usd`, checked against Nexscope's own charge record before every
+   paid call. Never raise the limit, skip the check, or call Nexscope's paid tools outside this client.
+   About 1 credit per product returned; 1,000 credits cost $1. Calls are slow and must run one at a time.
+3. A rerun in the same week reuses saved answers in `research/cache`, so it is safe after a failure.
+4. Missing values stay blank. Never estimate. Nexscope shows 0 for an unknown commission or rating. `visual` (0-10)
+   is a judgment from real photos; blank if none were seen.
+5. Listing photos are saved in `inbox/<id>/found`. They may be used only after the user confirms permission at
+   approval. `python -m pipeline photos <id> <page>` collects more from the brand's own product page.
+6. Do not use Nexscope tools that open TikTok live or download videos (`social_tiktok_*`, video download).
+7. In the cloud environment keys are added by the network proxy: run with `NEXSCOPE_API_KEY=proxy-injected`.
 
 Run `approve` only with answers the user gave. Never fill in an answer for them.
 

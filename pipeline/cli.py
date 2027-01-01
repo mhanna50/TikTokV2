@@ -2,17 +2,22 @@ from __future__ import annotations
 
 import argparse
 import json
+from datetime import date
 from pathlib import Path
 
 import requests
 
-from . import approval, db, layouts, make, photos, placeholder, preflight, research
-from .files import ROOT, load_yaml
+from . import approval, db, gather, layouts, make, nexscope, photos, placeholder, preflight, research
+from .files import ROOT, load_env, load_yaml
+from .products import read_file
 
 LATER = {"reject": 5, "results": 6}
 
 
 def cmd_research(args) -> int:
+    load_env()
+    if not args.file and not args.manual:
+        return live_research()
     path = Path(args.file) if args.file else ROOT / "inbox" / "products.csv"
     if not path.exists():
         if args.file:
@@ -20,9 +25,33 @@ def cmd_research(args) -> int:
             return 1
         research.write_template(path)
         print(f"Manual mode: I made an empty sheet at {path}\n"
-              "Fill in one product per row, leave anything you can't see blank, then run research again.")
+              "Fill in one product per row, leave anything you can't see blank, then run research --manual again.")
         return 0
-    print(research.run(path))
+    print(research.run(read_file(path), path.name))
+    return 0
+
+
+def live_research() -> int:
+    """The weekly run: Nexscope data, within the weekly spending limit."""
+    config, today = load_yaml("config.yaml"), date.today()
+    monday = nexscope.week_start().date()
+    client = nexscope.Nexscope(config, ROOT / "research" / "cache" / str(monday))
+    print("Collecting products. This can take 30 minutes or more, because Nexscope answers slowly.", flush=True)
+    rows, notes = gather.gather(client, load_yaml("brands.yaml"), config, today)
+    (ROOT / "inbox").mkdir(exist_ok=True)
+    (ROOT / "inbox" / f"nexscope-{today}.json").write_text(json.dumps(rows, ensure_ascii=False), encoding="utf-8")
+
+    def finish(picks) -> list:
+        return gather.add_details(client, picks, ROOT / "inbox")
+
+    notes.append("Check every price in the TikTok app. Nexscope's prices are often higher than shoppers pay, "
+                 "which also makes commission dollars look higher")
+    print(research.run(rows, "nexscope", today, notes, finish))
+    try:
+        spent = client.spent()
+        print(f"Nexscope spending this week: {spent:g} credits, about ${spent * config['research']['usd_per_credit']:.2f}")
+    except (nexscope.CallFailed, requests.RequestException) as e:
+        print(f"Spending could not be read: {e}")
     return 0
 
 
@@ -90,7 +119,8 @@ def main(argv=None) -> int:
     sub = parser.add_subparsers(dest="command", required=True)
     sub.add_parser("preflight", help="check tools and keys")
     p = sub.add_parser("research", help="score products and write a shortlist")
-    p.add_argument("file", nargs="?", help="CSV or JSON file (default: inbox/products.csv)")
+    p.add_argument("file", nargs="?", help="score a CSV or JSON file instead of using Nexscope")
+    p.add_argument("--manual", action="store_true", help="use the sheet at inbox/products.csv")
     p = sub.add_parser("approve", help="record your Checkpoint A answers")
     p.add_argument("product_id")
     p.add_argument("--badge", choices=["yes", "no"], required=True)

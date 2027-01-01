@@ -1,4 +1,3 @@
-import json
 import shutil
 from datetime import date
 from pathlib import Path
@@ -33,9 +32,7 @@ def root(tmp_path, monkeypatch):
 
 
 def run(root, rows):
-    path = root / "in.json"
-    path.write_text(json.dumps(rows))
-    return research.run(path, TODAY)
+    return research.run(rows, "test", TODAY)
 
 
 # --- scoring
@@ -163,5 +160,5 @@ def test_badge_and_photo_permission_block(tmp_path):
 
 
 def test_manual_mode_makes_a_sheet_once(root):
-    assert cli.main(["research"]) == 0
+    assert cli.main(["research", "--manual"]) == 0
     assert (root / "inbox/products.csv").read_text().startswith("name,brand")

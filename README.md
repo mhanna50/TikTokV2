@@ -15,7 +15,7 @@ pip install -r requirements.txt
 cp .env.example .env
 ```
 
-Open `.env` in a text editor and paste in your OpenAI and HeyGen keys. Never share that file.
+Open `.env` in a text editor and paste in your OpenAI, HeyGen and Nexscope keys. Never share that file.
 
 Each time you open a new Terminal window, go to this folder and run `source .venv/bin/activate` first.
 
@@ -33,7 +33,11 @@ This is free. Every line should say PASS.
 python -m pipeline research
 ```
 
-The first time, this makes an empty sheet at `inbox/products.csv`. Fill in one product per row and run it again.
+This looks up your brands and a few new ones on Nexscope, scores the products and writes a shortlist of up to 6, also saved in the `research` folder. It can take 30 minutes or more. If it stops, run it again the same week: finished lookups are not paid for twice.
+
+It stops at $1.00 a week (`weekly_limit_usd` in `config.yaml`). Listing photos are saved in `inbox/<product id>/found`.
+
+To score your own list instead, run `python -m pipeline research --manual`. The first time, this makes an empty sheet at `inbox/products.csv`. Fill in one product per row and run it again.
 
 - `category` is `womens_shoes`, `handbags` or `bedding`.
 - `brand_size` is `big` or `small`. You only need it for brands not already in `brands.yaml`.
@@ -41,9 +45,7 @@ The first time, this makes an empty sheet at `inbox/products.csv`. Fill in one p
 - Dates look like `2026-12-31`.
 - Leave anything you don't know blank. It scores 0 and is flagged, never guessed.
 
-You get a shortlist of up to 6, also saved in the `research` folder.
-
-## Collect product photos
+## Collect more product photos
 
 ```bash
 python -m pipeline photos PRODUCT_ID https://the-brands-own-site.com/products/the-product

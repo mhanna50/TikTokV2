@@ -7,6 +7,7 @@ import shutil
 import requests
 
 from .files import load_env, load_yaml
+from .nexscope import BASE as NEXSCOPE
 
 
 def get(url: str, headers: dict):
@@ -45,6 +46,17 @@ def check_heygen():
     return True, f"wallet ${wallet['remaining_balance']:.2f}, auto-reload {'ON' if reload_on else 'off'}"
 
 
+def check_nexscope():
+    key = os.environ.get("NEXSCOPE_API_KEY")
+    if not key:
+        return False, "add NEXSCOPE_API_KEY to .env"
+    data, problem = get(f"{NEXSCOPE}/account/credits", {"Authorization": f"Bearer {key}"})
+    credit = ((data or {}).get("data") or {}).get("netCredit")
+    if problem or credit is None:
+        return False, problem or "no balance returned"
+    return True, f"{float(credit):g} credits left"
+
+
 def run() -> bool:
     load_env()
     config = load_yaml("config.yaml")
@@ -52,7 +64,7 @@ def run() -> bool:
             for tool in ("ffmpeg", "ffprobe")]
     rows.append(("OpenAI", *check_openai(config["openai_image_model"])))
     rows.append(("HeyGen", *check_heygen()))
+    rows.append(("Nexscope", *check_nexscope()))
     for name, ok, detail in rows:
         print(f"{'PASS' if ok else 'FAIL'}  {name:<8} {detail}")
-    print("----  FastMoss can only be checked by Claude, not by this script.")
     return all(ok for _, ok, _ in rows)

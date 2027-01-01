@@ -49,3 +49,14 @@ banned_text:
   - [best, amazing, viral, must have, perfect, obsessed, luxury, number one]
   - [guarantee, guaranteed, proven, risk free]
   - [better than, compared to, versus, vs]
+
+# Weekly product research through Nexscope
+research:
+  weekly_limit_usd: 1.00         # counted from Monday 00:00 UTC, from Nexscope's own record of charges
+  usd_per_credit: 0.001          # their top-up price: $20 for 20,000 credits
+  rows_per_brand: 30             # about 1 credit per product returned
+  rows_per_category: 30          # for finding new brands
+  new_within_days: 180           # new brands must have a product this new
+  min_units_30d: 100
+  big_brand_units: 500000        # a new shop with at least this many total sales counts as big
+  max_credits_per_call: 131      # their highest listed price; no call starts unless this much is left

@@ -43,7 +43,7 @@ def exclusion(p: dict, config: dict):
     """Why a product must be left out, or None."""
     if p["rating"] != UNKNOWN and p["rating"] < config["min_rating"]:
         return f"rated {p['rating']:g}, under {config['min_rating']}"
-    name = " " + re.sub(r"[^a-z0-9]+", " ", p["name"].lower()) + " "
+    name = " " + re.sub(r"[^a-z0-9]+", " ", re.sub(r"['’]", "", p["name"].lower())) + " "
     for reason, words in config["exclude_words"].items():
         for word in words:
             if f" {word} " in name:

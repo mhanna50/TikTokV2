@@ -79,13 +79,15 @@ def clean(row: dict, categories) -> dict:
     return out
 
 
-def read_rows(path: Path, categories):
-    """Read a CSV or JSON list. Returns (products, problems)."""
+def read_file(path: Path) -> list:
     text = path.read_text(encoding="utf-8-sig")
     if path.suffix.lower() == ".json":
-        rows = json.loads(text)
-    else:
-        rows = list(csv.DictReader(text.splitlines()))
+        return json.loads(text)
+    return list(csv.DictReader(text.splitlines()))
+
+
+def clean_rows(rows: list, categories):
+    """Returns (products, problems)."""
     products, problems = {}, []
     for i, row in enumerate(rows, 1):
         try:
@@ -96,5 +98,6 @@ def read_rows(path: Path, categories):
         if product["id"] in products:
             problems.append(f"Row {i} ({product['name']}): same product appears twice; used the first")
             continue
+        product["images"] = row.get("images") or []
         products[product["id"]] = product
     return list(products.values()), problems
