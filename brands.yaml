@@ -95,9 +95,10 @@ brands:
   - name: Bare Home
     category: bedding
     size: small
-    status: unverified
+    status: paused
     notes: ''
-    history: []
+    history:
+      - '2027-01-01: paused; sales falling on all 3 products with known growth'
   - name: Decolure
     category: bedding
     size: small
@@ -106,6 +107,20 @@ brands:
     history: []
   - name: Portland Leather Goods
     category: handbags
+    size: small
+    status: unverified
+    notes: ''
+    history:
+      - '2027-01-01: added as unverified; first seen in research'
+  - name: ReneChristine
+    category: womens_shoes
+    size: small
+    status: unverified
+    notes: ''
+    history:
+      - '2027-01-01: added as unverified; first seen in research'
+  - name: Cozlilia
+    category: bedding
     size: small
     status: unverified
     notes: ''

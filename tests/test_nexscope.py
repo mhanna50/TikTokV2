@@ -1,8 +1,9 @@
-import json
+import io
 from datetime import date, datetime, timezone
 from types import SimpleNamespace
 
 import pytest
+from PIL import Image
 
 from pipeline import files, gather, nexscope, products, scoring
 
@@ -102,14 +103,32 @@ def test_mens_shoes_are_dropped(title, ok):
     assert (gather.category(item(title=title)) == "womens_shoes") is ok
 
 
-def test_image_order_and_hosts(tmp_path, monkeypatch):
-    cover = json.dumps([{"url": "https://b.volces.com/2.webp", "index": 2}, {"url": "https://a.volces.com/1.webp", "index": 1}])
-    urls = gather.images({"coverUrl": cover})
-    assert urls == ["https://a.volces.com/1.webp", "https://b.volces.com/2.webp"]
-    asked = []
-    monkeypatch.setattr(gather.requests, "get", lambda u, timeout: asked.append(u) or SimpleNamespace(ok=True, content=b"x"))
-    assert gather.save_photos([*urls, "https://p16.ttcdn-us.com/3.jpg", "https://evilvolces.com/4.jpg"], tmp_path) == 2
-    assert asked == urls
+def test_photos_come_only_from_nexscopes_server(tmp_path, monkeypatch):
+    asked, photo = [], io.BytesIO()
+    Image.new("RGB", (9, 9)).save(photo, "WEBP")
+    monkeypatch.setattr(gather.requests, "get",
+                        lambda u, timeout: asked.append(u) or SimpleNamespace(ok=True, content=photo.getvalue()))
+    good = "https://agent-files.linkfox.com/1.jpg"
+    assert gather.images({"imageUrl": good}) == [good]
+    assert gather.save_photos([good, "https://p16.ttcdn-us.com/3.jpg", "https://evillinkfox.com/4.jpg"], tmp_path) == 1
+    assert asked == [good] and Image.open(tmp_path / "01.jpg").format == "JPEG"
+
+
+def test_single_record_answers_are_kept_whole(service):
+    service.answers = [{"code": 0, "data": {"sellerName": "HeyDude", "shopIdentityLabel": "OFFICIAL SHOP", "columns": [{}]}}]
+    shop = service.client.call("tiktok-seller-detail", {})[0]
+    assert gather.shop_label(shop) == "HeyDude (Nexscope badge: OFFICIAL SHOP)"
+    assert service.client.call("tiktok-seller-detail", {}) == [shop] and service.posts == 1
+
+
+def test_shops_found_before_the_limit_are_kept():
+    class Client:
+        def call(self, skill, body):
+            if body == {"productIds": ["2"]}:
+                raise nexscope.BudgetReached("stopped")
+            return [{"sellerId": "9", "sellerName": "HeyDude"}]
+    notes = []
+    assert list(gather.shops_of(Client(), ["1", "2", "3"], notes)) == ["1"] and len(notes) == 1
 
 
 def test_budget_stop_keeps_what_was_found():
@@ -129,3 +148,16 @@ def test_budget_stop_keeps_what_was_found():
 def test_apostrophes_do_not_hide_excluded_words():
     p = products.clean(gather.to_row(item(title="Knock’off Women’s Clog"), "Crocs"), CONFIG["categories"])
     assert scoring.exclusion(p, CONFIG)
+
+
+def test_new_brands_must_be_named_in_the_product_title():
+    titles = {"1": "ReneChristine Heels for Women", "2": "Trendy Heels for Women"}
+    sellers = {"1": "ReneChristine SHOP", "2": "MoetYang01"}
+
+    class Client:
+        def call(self, skill, body):
+            if skill == "tiktok-product-search":
+                return [item(productId=i, title=t) for i, t in titles.items()] if "shoes" in body["keyword"] else []
+            return [{"sellerId": body["productIds"][0]}] if "productIds" in body else [{"sellerName": sellers[body["sellerId"]]}]
+    rows = gather.new_brand_rows(Client(), {"brands": []}, CONFIG, date(2027, 1, 1), [])
+    assert [r["brand"] for r in rows] == ["ReneChristine"]

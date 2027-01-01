@@ -32,6 +32,17 @@ def week_start(now: datetime | None = None) -> datetime:
     return (now - timedelta(days=now.weekday())).replace(hour=0, minute=0, second=0, microsecond=0)
 
 
+def rows_in(data) -> list:
+    """The rows in an answer, whatever the lookup calls its list. A single record becomes one row."""
+    if isinstance(data, list):
+        return data
+    for key in ("products", "sellers", "items"):
+        if isinstance(data.get(key), list):
+            return data[key]
+    lists = [v for k, v in data.items() if k != "columns" and isinstance(v, list) and v and isinstance(v[0], dict)]
+    return lists[0] if lists else [data] if data else []
+
+
 class Nexscope:
     def __init__(self, config: dict, cache: Path, say=print, wait=time.sleep):
         key = os.environ.get("NEXSCOPE_API_KEY")
@@ -73,7 +84,7 @@ class Nexscope:
         name = hashlib.sha1(json.dumps([skill, body], sort_keys=True).encode()).hexdigest()[:16]
         saved = self.cache / f"{skill}-{name}.json"
         if saved.exists():
-            return json.loads(saved.read_text(encoding="utf-8"))
+            return rows_in(json.loads(saved.read_text(encoding="utf-8")))
         for attempt in range(6):
             spent = self.spent()
             if spent + self.rules["max_credits_per_call"] > self.limit:
@@ -92,11 +103,10 @@ class Nexscope:
             if answer.get("code") != 0:
                 raise CallFailed(f"{skill}: {str(answer.get('msg'))[:200]}")
             data = answer.get("data") or {}
-            rows = data.get("products") or data.get("sellers") or data.get("items") or []
-            if not rows:  # other lookups name their list differently
-                rows = next((v for k, v in data.items() if k != "columns" and isinstance(v, list)), [])
             self.cache.mkdir(parents=True, exist_ok=True)
-            saved.write_text(json.dumps(rows, ensure_ascii=False), encoding="utf-8")
+            # Saved whole before reading it, so a paid answer is never lost.
+            saved.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
+            rows = rows_in(data)
             self.new_calls += 1
             self.say(f"  {skill}: {len(rows)} rows")
             return rows
