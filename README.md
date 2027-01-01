@@ -43,6 +43,14 @@ The first time, this makes an empty sheet at `inbox/products.csv`. Fill in one p
 
 You get a shortlist of up to 6, also saved in the `research` folder.
 
+## Collect product photos
+
+```bash
+python -m pipeline photos PRODUCT_ID https://the-brands-own-site.com/products/the-product
+```
+
+This saves up to 12 photos from the brand's own page in `inbox/<product id>/found`. Move 4 to 6 that show the same color into `inbox/<product id>`. Finding a photo is not permission to use it, so check that with the brand.
+
 ## Approve a product
 
 Each shortlisted product gets a folder, `inbox/<product id>`, with a `checklist.txt`. Do the checks in the TikTok app, then save the listing text as `listing.txt` and 4 to 6 real photos (JPG, PNG or WEBP) in that folder. Then run this with your own answers:

@@ -11,7 +11,7 @@ from pathlib import Path
 UNKNOWN = "unknown"
 COLUMNS = [
     "name", "brand", "brand_size", "category", "link", "shop", "launch_date", "price",
-    "units_sold", "growth_pct", "rating", "commission_pct", "creators", "visual", "data_date",
+    "units_sold", "growth_pct", "rating", "commission_pct", "creators", "visual", "data_date", "sources",
 ]
 NUMBERS = ("price", "units_sold", "growth_pct", "rating", "commission_pct", "creators", "visual")
 DATES = ("launch_date", "data_date")

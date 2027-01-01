@@ -2,7 +2,7 @@
 videos_per_day_max: 1
 starter_image_attempts_max: 3    # per shot
 video_clip_attempts_max: 2       # per shot
-cost_cap_per_video_usd: 10       # still to be confirmed
+cost_cap_per_video_usd: 4        # lowered from 10; expected cost is about 1.50 to 3.60
 cost_cap_per_month_usd: 150      # still to be confirmed
 
 # Research

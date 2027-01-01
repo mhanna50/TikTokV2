@@ -2,105 +2,112 @@
 # size: big or small.   status: unverified, verified or paused.
 # Write anything you like in "notes". The pipeline never changes or deletes notes.
 brands:
-  - name: "HEYDUDE"
+  - name: HEYDUDE
     category: womens_shoes
     size: big
     status: unverified
-    notes: ""
+    notes: ''
     history: []
-  - name: "Crocs"
+  - name: Crocs
     category: womens_shoes
     size: big
     status: unverified
-    notes: ""
+    notes: ''
     history: []
-  - name: "Dr. Scholl's"
+  - name: Dr. Scholl's
     category: womens_shoes
     size: big
     status: unverified
-    notes: ""
+    notes: ''
     history: []
-  - name: "Project Cloud"
+  - name: Project Cloud
     category: womens_shoes
     size: small
     status: unverified
-    notes: ""
+    notes: ''
     history: []
-  - name: "DREAM PAIRS"
+  - name: DREAM PAIRS
     category: womens_shoes
     size: small
     status: unverified
-    notes: ""
+    notes: ''
     history: []
-  - name: "Cushionaire"
+  - name: Cushionaire
     category: womens_shoes
     size: small
     status: unverified
-    notes: ""
+    notes: ''
     history: []
-  - name: "Hobibear"
+  - name: Hobibear
     category: womens_shoes
     size: small
     status: unverified
-    notes: ""
+    notes: ''
     history: []
-  - name: "Michael Kors"
+  - name: Michael Kors
     category: handbags
     size: big
     status: unverified
-    notes: ""
+    notes: ''
     history: []
-  - name: "Bogg Bag"
+  - name: Bogg Bag
     category: handbags
     size: big
     status: unverified
-    notes: ""
+    notes: ''
     history: []
-  - name: "LOVEVOOK"
+  - name: LOVEVOOK
     category: handbags
     size: small
     status: unverified
-    notes: ""
+    notes: ''
     history: []
-  - name: "GORISGARMO"
+  - name: GORISGARMO
     category: handbags
     size: small
     status: unverified
-    notes: ""
+    notes: ''
     history: []
-  - name: "Mellow Sleep"
+  - name: Mellow Sleep
     category: bedding
     size: big
     status: unverified
-    notes: ""
+    notes: ''
     history: []
-  - name: "Bedsure"
+  - name: Bedsure
     category: bedding
     size: big
     status: unverified
-    notes: ""
+    notes: ''
     history: []
-  - name: "CGK Linens"
+  - name: CGK Linens
     category: bedding
     size: small
     status: unverified
-    notes: ""
+    notes: ''
     history: []
-  - name: "Lane Linen"
+  - name: Lane Linen
     category: bedding
     size: small
     status: unverified
-    notes: ""
+    notes: ''
     history: []
-  - name: "Bare Home"
+  - name: Bare Home
     category: bedding
     size: small
     status: unverified
-    notes: ""
+    notes: ''
     history: []
-  - name: "Decolure"
+  - name: Decolure
     category: bedding
     size: small
     status: unverified
-    notes: ""
+    notes: ''
     history: []
+  - name: Portland Leather Goods
+    category: handbags
+    size: small
+    status: unverified
+    notes: ''
+    history:
+      - '2027-01-01: added as unverified; first seen in research'

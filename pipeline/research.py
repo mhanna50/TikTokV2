@@ -48,6 +48,7 @@ def report(picks, left_out, problems, notes, config, today) -> str:
             f"- Units {fmt(p['units_sold'])}, growth {fmt(p['growth_pct'], suffix='%')}, "
             f"rating {fmt(p['rating'])}, creators {fmt(p['creators'])}",
             f"- Launched {p['launch_date']}. Data from {p['data_date']}",
+            f"- Sources: {p['sources']}",
             "- Points: " + ", ".join(f"{k} {v:g}/{rules[k]['points']}" for k, v in p["breakdown"].items()),
         ]
         if p["unknown"]:

@@ -21,7 +21,11 @@ If a step is blocked, log it and tell the user. Do not work around it.
 2. Save rows as a JSON list in `inbox/fastmoss-<date>.json`, using the column names in `pipeline/products.py`.
    Leave missing values blank. Never estimate. `visual` (0-10) is a judgment from real photos; blank if none were seen.
 3. Run `python -m pipeline research inbox/fastmoss-<date>.json` and show the whole report.
-4. If FastMoss is down, use manual mode: the user pastes products, and they go through the same command.
+4. If FastMoss is down, research public trackers, news and brand sites with web search. Block tiktok.com in every
+   search. Put where each number came from in `sources`. Use product-level US TikTok Shop numbers only: a retail
+   price, shop rating or lifetime total is not a substitute, so leave the value blank. The user can also paste products.
+5. Collect photos with `python -m pipeline photos <id> <page>`, using only the brand's own product page. Show the
+   user what was found. Photos may be used only after the user confirms permission at approval.
 
 Run `approve` only with answers the user gave. Never fill in an answer for them.
 

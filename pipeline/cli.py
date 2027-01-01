@@ -4,7 +4,9 @@ import argparse
 import json
 from pathlib import Path
 
-from . import approval, db, layouts, make, placeholder, preflight, research
+import requests
+
+from . import approval, db, layouts, make, photos, placeholder, preflight, research
 from .files import ROOT, load_yaml
 
 LATER = {"reject": 5, "results": 6}
@@ -56,6 +58,24 @@ def cmd_status(args) -> int:
     return 0
 
 
+def cmd_photos(args) -> int:
+    with db.connect() as conn:
+        row = db.get_product(conn, args.product_id)
+    if row is None:
+        print(f"Unknown product id: {args.product_id}. Run status to see the list.")
+        return 1
+    folder = ROOT / "inbox" / row["id"]
+    try:
+        saved = photos.collect(args.page, folder / "found")
+    except (ValueError, requests.RequestException) as e:
+        print(f"Could not collect photos: {e}")
+        return 1
+    print(f"Saved {len(saved)} photos in {folder / 'found'}\n"
+          f"Move 4 to 6 that show the same color and version into {folder}.\n"
+          "You still need the brand's permission before approving the product.")
+    return 0 if saved else 1
+
+
 def cmd_make(args) -> int:
     if not args.dry_run:
         print("Real videos are not built yet; they arrive in build steps 4 and 5. Try: make --dry-run")
@@ -77,6 +97,9 @@ def main(argv=None) -> int:
     p.add_argument("--ai-allowed", choices=["yes", "no", "not-stated"], required=True)
     p.add_argument("--photos-allowed", choices=["yes", "no"], required=True)
     p.add_argument("--real-footage", action="store_true", help="you film both clips yourself")
+    p = sub.add_parser("photos", help="collect photos from the brand's own product page")
+    p.add_argument("product_id")
+    p.add_argument("page", help="https address of the product on the brand's own site")
     sub.add_parser("status", help="list products and caps")
     p = sub.add_parser("make", help="make a video (only --dry-run so far)")
     p.add_argument("product_id", nargs="?")
@@ -94,4 +117,4 @@ def main(argv=None) -> int:
     if args.command == "preflight":
         return 0 if preflight.run() else 1
     return {"research": cmd_research, "approve": cmd_approve, "status": cmd_status,
-            "make": cmd_make}[args.command](args)
+            "make": cmd_make, "photos": cmd_photos}[args.command](args)
