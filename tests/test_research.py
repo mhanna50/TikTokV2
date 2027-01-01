@@ -91,21 +91,27 @@ def test_ids_cannot_escape_the_inbox():
 
 # --- shortlist and brands
 
-def test_shortlist_is_three_and_three_across_categories():
-    pool = []
-    for size in ("big", "small"):
-        for cat in CONFIG["categories"]:
-            for s in (90, 80) if cat == "bedding" else (40, 30):
-                pool.append(dict(id=f"{size}{cat}{s}", brand_size=size, category=cat, score=s))
+def test_shortlist_is_twelve_split_evenly():
+    pool = [dict(id=f"{size}{cat}{s}", brand=f"{cat}{s}", brand_size=size, category=cat, score=s)
+            for size in ("big", "small") for cat in CONFIG["categories"]
+            for s in ((90, 85, 80) if cat == "bedding" else (40, 35, 30))]
     picks = scoring.shortlist(pool, CONFIG)
-    assert [p["brand_size"] for p in picks] == ["big"] * 3 + ["small"] * 3
-    assert len({(p["brand_size"], p["category"]) for p in picks}) == 6
+    assert [p["brand_size"] for p in picks] == ["big"] * 6 + ["small"] * 6
+    groups = [(p["brand_size"], p["category"]) for p in picks]
+    assert all(groups.count(g) == 2 for g in groups)
+
+
+def test_shortlist_prefers_another_brand_but_fills_up_if_there_is_none():
+    def p(n, brand, score):
+        return dict(id=str(n), brand=brand, brand_size="big", category="womens_shoes", score=score)
+    picks = scoring.shortlist([p(n, "Crocs", 90 - n) for n in range(8)] + [p(9, "HEYDUDE", 10)], CONFIG)
+    assert len(picks) == 6 and "HEYDUDE" in {x["brand"] for x in picks}
 
 
 def test_gap_is_reported_not_filled(root):
-    text = run(root, [row(name=f"Clog {i}") for i in range(5)])
-    assert text.count("Product id:") == 3
-    assert "Only 0 of 3 small-brand" in text
+    text = run(root, [row(name=f"Clog {i}") for i in range(8)])
+    assert text.count("Product id:") == 6
+    assert "Only 0 of 6 small-brand" in text
 
 
 def test_new_brands_are_capped_and_unverified(root):

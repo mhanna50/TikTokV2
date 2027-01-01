@@ -19,6 +19,7 @@ If a step is blocked, log it and tell the user. Do not work around it.
 ## Research
 1. `python -m pipeline research` is the weekly run. It uses Nexscope (`pipeline/nexscope.py`, `gather.py`), which
    replaced FastMoss at the user's request, and covers every brand in `brands.yaml` plus up to 5 new ones.
+   It shortlists 12 products. Nothing is scheduled: the user wants the weekly run inactive until they say otherwise.
 2. Spending is limited to `research.weekly_limit_usd`, checked against Nexscope's own charge record before every
    paid call. Never raise the limit, skip the check, or call Nexscope's paid tools outside this client.
    About 1 credit per product returned; 1,000 credits cost $1. Calls are slow and must run one at a time.

@@ -33,7 +33,7 @@ This is free. Every line should say PASS.
 python -m pipeline research
 ```
 
-This looks up your brands and a few new ones on Nexscope, scores the products and writes a shortlist of up to 6, also saved in the `research` folder. It can take 30 minutes or more. If it stops, run it again the same week: finished lookups are not paid for twice.
+This looks up your brands and a few new ones on Nexscope, scores the products and writes a shortlist of up to 12 (6 from big brands, 6 from small ones), also saved in the `research` folder. It can take 30 minutes or more. If it stops, run it again the same week: finished lookups are not paid for twice.
 
 It stops at $1.00 a week (`weekly_limit_usd` in `config.yaml`). Listing photos are saved in `inbox/<product id>/found`.
 

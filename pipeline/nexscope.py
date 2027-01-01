@@ -52,6 +52,7 @@ class Nexscope:
         self.rules, self.cache, self.say, self.wait = config["research"], cache, say, wait
         self.limit = self.rules["weekly_limit_usd"] / self.rules["usd_per_credit"]
         self.new_calls = 0
+        self.reserve = 0  # credits held back for later lookups
 
     def account(self, what: str, **params) -> dict:
         """Balance and usage lookups. Free."""
@@ -87,8 +88,9 @@ class Nexscope:
             return rows_in(json.loads(saved.read_text(encoding="utf-8")))
         for attempt in range(6):
             spent = self.spent()
-            if spent + self.rules["max_credits_per_call"] > self.limit:
-                raise BudgetReached(f"stopped at {spent:g} of {self.limit:g} credits")
+            if spent + self.rules["max_credits_per_call"] + self.reserve > self.limit:
+                held = f", keeping {self.reserve:g} for shop details" if self.reserve else ""
+                raise BudgetReached(f"stopped at {spent:g} of {self.limit:g} credits{held}")
             try:
                 r = requests.post(f"{BASE}/skills/{skill}/run", headers=self.headers, json=body, timeout=300)
                 answer = r.json()

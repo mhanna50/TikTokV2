@@ -52,15 +52,20 @@ def exclusion(p: dict, config: dict):
 
 
 def shortlist(products: list, config: dict):
-    """Best products per brand size, spread over categories. Never fills a gap with the other size."""
+    """Best products per brand size. Takes turns between categories and prefers brands not picked yet.
+    Never fills a gap with the other size."""
     picks = []
     for size, share in config["brand_mix"].items():
         want = round(config["shortlist_size"] * share)
         pool = sorted((p for p in products if p["brand_size"] == size), key=lambda p: (-p["score"], p["id"]))
         best = []
-        for category in config["categories"]:
-            best += [p for p in pool if p["category"] == category][:1]
-        best.sort(key=lambda p: -p["score"])
-        best += [p for p in pool if p not in best]
-        picks += best[:want]
+        while pool and len(best) < want:
+            turn = []
+            for category in config["categories"]:
+                choices = [p for p in pool if p["category"] == category]
+                used = {p["brand"] for p in best + turn}
+                turn += [p for p in choices if p["brand"] not in used][:1] or choices[:1]
+            best += sorted(turn, key=lambda p: -p["score"])
+            pool = [p for p in pool if p not in turn]
+        picks += sorted(best[:want], key=lambda p: -p["score"])
     return picks

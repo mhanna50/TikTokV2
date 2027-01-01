@@ -169,6 +169,7 @@ def best(rows, config, today) -> list:
 def gather(client: Nexscope, brand_data, config, today: date):
     """Returns (rows, notes). Stops cleanly at the spending limit and keeps what it has."""
     rows, notes = [], []
+    client.reserve = config["shortlist_size"] * config["research"]["credits_per_pick"]
     try:
         add_brand_rows(client, brand_data, config["research"], rows, notes)
         rows += new_brand_rows(client, brand_data, config, today, notes)
@@ -180,6 +181,7 @@ def gather(client: Nexscope, brand_data, config, today: date):
 def add_details(client: Nexscope, picks: list, inbox: Path) -> list:
     """Shop names and listing photos for the shortlist. Returns notes."""
     notes = []
+    client.reserve = 0
     shops = shops_of(client, [p["id"] for p in picks if p["shop"] == UNKNOWN and p["id"].isdigit()], notes)
     for p in picks:
         if p["shop"] == UNKNOWN:

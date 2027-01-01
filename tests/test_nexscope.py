@@ -161,3 +161,15 @@ def test_new_brands_must_be_named_in_the_product_title():
             return [{"sellerId": body["productIds"][0]}] if "productIds" in body else [{"sellerName": sellers[body["sellerId"]]}]
     rows = gather.new_brand_rows(Client(), {"brands": []}, CONFIG, date(2027, 1, 1), [])
     assert [r["brand"] for r in rows] == ["ReneChristine"]
+
+
+def test_searches_leave_enough_for_every_picks_details(service):
+    service.client.reserve = CONFIG["shortlist_size"] * CONFIG["research"]["credits_per_pick"]
+    room = 1000 - CONFIG["research"]["max_credits_per_call"]
+    service.records, service.answers = [charge(str(room - service.client.reserve + 1))], [OK]
+    with pytest.raises(nexscope.BudgetReached, match="shop details"):
+        service.client.call("x", {})
+    # Worst normal case: one more 30-product search, then two 10-credit lookups per pick.
+    assert room - service.client.reserve + 29 + (2 * CONFIG["shortlist_size"] - 1) * 10 <= room
+    service.client.reserve = 0
+    assert service.client.call("x", {})

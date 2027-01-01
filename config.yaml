@@ -7,7 +7,7 @@ cost_cap_per_month_usd: 150      # still to be confirmed
 
 # Research
 brand_mix: {big: 0.5, small: 0.5}
-shortlist_size: 6
+shortlist_size: 12               # split by brand_mix: 6 big, 6 small
 new_brands_per_run_max: 5
 min_rating: 4.3
 categories: [womens_shoes, handbags, bedding]
@@ -59,4 +59,5 @@ research:
   new_within_days: 180           # new brands must have a product this new
   min_units_30d: 100
   big_brand_units: 500000        # a new shop with at least this many total sales counts as big
+  credits_per_pick: 23           # held back for each pick's shop details (about 20), so searches can't use it up
   max_credits_per_call: 131      # their highest listed price; no call starts unless this much is left
