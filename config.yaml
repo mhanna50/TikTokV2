@@ -1,0 +1,39 @@
+# Spending caps. The pipeline stops and tells you instead of going past these.
+videos_per_day_max: 1
+starter_image_attempts_max: 3    # per shot
+video_clip_attempts_max: 2       # per shot
+cost_cap_per_video_usd: 10       # still to be confirmed
+cost_cap_per_month_usd: 150      # still to be confirmed
+
+# Research
+brand_mix: {big: 0.5, small: 0.5}
+shortlist_size: 6
+new_brands_per_run_max: 5
+min_rating: 4.3
+categories: [womens_shoes, handbags, bedding]
+research_schedule: weekly        # day and time still to be chosen; nothing is scheduled yet
+
+# Points per score part (adds up to 100), and the value that earns full or zero points.
+# Everything in between is scaled. An unknown value always scores 0.
+scoring:
+  growth:     {points: 25, zero_at: 0, full_at: 100}     # sales growth, percent
+  commission: {points: 20, zero_at: 0, full_at: 10}      # commission dollars per sale
+  creators:   {points: 20, zero_at: 2000, full_at: 50}   # fewer creators is better
+  rating:     {points: 15, zero_at: 4.0, full_at: 5.0}
+  newness:    {points: 10, zero_at: 365, full_at: 30}    # days since launch
+  visual:     {points: 10, zero_at: 0, full_at: 10}      # 0-10 judgment from real photos
+
+# A product is left out if its name contains one of these (whole words).
+exclude_words:
+  lookalike: [dupe, dupes, replica, knockoff, lookalike, look alike, inspired by, designer style]
+  medical_claim: [orthopedic, orthotic, plantar fasciitis, bunion, diabetic, pain relief, therapeutic, posture]
+  performance_claim: [waterproof, cooling, anti slip, slip resistant, hypoallergenic]
+
+# Pause a brand when it has at least this many products with known growth and all are falling.
+pause_brand_min_falling_products: 2
+
+# Generation models
+openai_image_model: gpt-image-2.6-sunburst
+heygen_video_model: heygen-video-1
+
+overlay: {count: 2, opacity: 0.92, width_pct: 24}

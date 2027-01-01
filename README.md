@@ -1,0 +1,66 @@
+# TikTok Shop video pipeline
+
+This helps you pick a product, then (once finished) makes one 8-second video for you to review. It never opens TikTok and never posts. You do that yourself.
+
+**Ready now:** product research and approval. **Still to come:** making the video.
+
+## Set up once (Mac)
+
+You need Python 3.9 or newer, and ffmpeg (`brew install ffmpeg`). In Terminal, inside this folder:
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+cp .env.example .env
+```
+
+Open `.env` in a text editor and paste in your OpenAI and HeyGen keys. Never share that file.
+
+Each time you open a new Terminal window, go to this folder and run `source .venv/bin/activate` first.
+
+## Check that everything works
+
+```bash
+python -m pipeline preflight
+```
+
+This is free. Every line should say PASS.
+
+## Find products
+
+```bash
+python -m pipeline research
+```
+
+The first time, this makes an empty sheet at `inbox/products.csv`. Fill in one product per row and run it again.
+
+- `category` is `womens_shoes`, `handbags` or `bedding`.
+- `brand_size` is `big` or `small`. You only need it for brands not already in `brands.yaml`.
+- `visual` is your 0 to 10 rating of how well the product shows on camera.
+- Dates look like `2026-12-31`.
+- Leave anything you don't know blank. It scores 0 and is flagged, never guessed.
+
+You get a shortlist of up to 6, also saved in the `research` folder.
+
+## Approve a product
+
+Each shortlisted product gets a folder, `inbox/<product id>`, with a `checklist.txt`. Do the checks in the TikTok app, then save the listing text as `listing.txt` and 4 to 6 real photos in that folder. Then run this with your own answers:
+
+```bash
+python -m pipeline approve PRODUCT_ID --badge yes --ai-allowed yes --photos-allowed yes
+```
+
+If the brand doesn't allow AI content, add `--real-footage` and film both clips yourself.
+
+## See where things stand
+
+```bash
+python -m pipeline status
+```
+
+## Settings
+
+`config.yaml` holds the spending caps and scoring rules. `brands.yaml` holds your brands; your notes there are never changed.
+
+Your keys, photos, product data and results stay on your computer. They are not uploaded to GitHub.

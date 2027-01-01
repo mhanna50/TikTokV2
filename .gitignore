@@ -1,0 +1,14 @@
+# Secrets
+.env
+# Your private data and media (this stays on your computer)
+pipeline.db*
+inbox/
+work/
+output/
+research/
+results.csv
+# Python
+.venv/
+__pycache__/
+.pytest_cache/
+.DS_Store

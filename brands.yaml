@@ -1,0 +1,106 @@
+# Candidate brands, not verified picks.
+# size: big or small.   status: unverified, verified or paused.
+# Write anything you like in "notes". The pipeline never changes or deletes notes.
+brands:
+  - name: "HEYDUDE"
+    category: womens_shoes
+    size: big
+    status: unverified
+    notes: ""
+    history: []
+  - name: "Crocs"
+    category: womens_shoes
+    size: big
+    status: unverified
+    notes: ""
+    history: []
+  - name: "Dr. Scholl's"
+    category: womens_shoes
+    size: big
+    status: unverified
+    notes: ""
+    history: []
+  - name: "Project Cloud"
+    category: womens_shoes
+    size: small
+    status: unverified
+    notes: ""
+    history: []
+  - name: "DREAM PAIRS"
+    category: womens_shoes
+    size: small
+    status: unverified
+    notes: ""
+    history: []
+  - name: "Cushionaire"
+    category: womens_shoes
+    size: small
+    status: unverified
+    notes: ""
+    history: []
+  - name: "Hobibear"
+    category: womens_shoes
+    size: small
+    status: unverified
+    notes: ""
+    history: []
+  - name: "Michael Kors"
+    category: handbags
+    size: big
+    status: unverified
+    notes: ""
+    history: []
+  - name: "Bogg Bag"
+    category: handbags
+    size: big
+    status: unverified
+    notes: ""
+    history: []
+  - name: "LOVEVOOK"
+    category: handbags
+    size: small
+    status: unverified
+    notes: ""
+    history: []
+  - name: "GORISGARMO"
+    category: handbags
+    size: small
+    status: unverified
+    notes: ""
+    history: []
+  - name: "Mellow Sleep"
+    category: bedding
+    size: big
+    status: unverified
+    notes: ""
+    history: []
+  - name: "Bedsure"
+    category: bedding
+    size: big
+    status: unverified
+    notes: ""
+    history: []
+  - name: "CGK Linens"
+    category: bedding
+    size: small
+    status: unverified
+    notes: ""
+    history: []
+  - name: "Lane Linen"
+    category: bedding
+    size: small
+    status: unverified
+    notes: ""
+    history: []
+  - name: "Bare Home"
+    category: bedding
+    size: small
+    status: unverified
+    notes: ""
+    history: []
+  - name: "Decolure"
+    category: bedding
+    size: small
+    status: unverified
+    notes: ""
+    history: []
